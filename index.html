@@ -80,6 +80,14 @@ button{font-family:inherit;cursor:pointer;min-height:44px}
 input[type=range].lvl{width:100%;height:38px;accent-color:var(--green2);cursor:pointer}
 .lvl-row{display:flex;gap:8px;align-items:center}
 .lvl-row input[type=number]{width:92px;padding:9px;border:1.5px solid var(--line);border-radius:11px;font-family:inherit;font-weight:900;font-size:16px;text-align:center;background:var(--card);color:var(--ink)}
+.readout.two{grid-template-columns:repeat(2,1fr)}
+.readout .ro input.valve-top{width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--green);font-family:inherit;font-size:22px;font-weight:900;text-align:center;padding:3px 6px;line-height:1.2}
+@media (prefers-color-scheme:dark){.readout .ro input.valve-top{color:#8fe0ae}}
+.lvl-row input[type=range].lvl{flex:1;min-width:0}
+.lvl-pct{flex:0 0 104px;background:var(--soft);border-radius:11px;padding:5px 4px;text-align:center}
+.lvl-pct b{display:block;font-size:19px;font-weight:900;color:var(--green);line-height:1.2}
+@media (prefers-color-scheme:dark){.lvl-pct b{color:#8fe0ae}}
+.lvl-pct small{color:var(--muted);font-weight:800;font-size:10.5px;line-height:1.3;display:block}
 .lvl-note{color:var(--muted);font-weight:800;font-size:13px;line-height:1.8;margin-top:4px}
 .valve-box{margin-top:10px;background:#eef7f3;border:2px solid #145da0;border-radius:14px;padding:10px 12px}
 @media (prefers-color-scheme:dark){.valve-box{background:#10251f}}
@@ -676,25 +684,31 @@ function lvCard(kind){
     + '<div class="en">'+(isS ? "STORAGE TRAIN "+LV.ab : "TREATING TRAIN A & B")+'</div>'
     + (isS ? '<div class="ab-toggle"><button type="button" data-ab="A" class="'+(LV.ab==="A"?"on":"")+'">استورج A</button><button type="button" data-ab="B" class="'+(LV.ab==="B"?"on":"")+'">استورج B</button></div>' : "")
     + '<div id="svg-'+kind+'">'+tankSVG(kind)+'</div>'
-    + '<div class="readout">'
-    + '<div class="ro"><b class="num" id="cm-'+kind+'">'+(isS ? cm+' سم' : 'بلف '+treatingValveFromCm(cm))+'</b><small>'+(isS ? 'المقاس' : 'بلف التريتينج')+'</small></div>'
+    + '<div class="readout'+(isS ? '' : ' two')+'">'
+    + (isS
+        ? '<div class="ro"><b class="num" id="cm-'+kind+'">'+cm+' سم</b><small>المقاس</small></div>'
+        : '<div class="ro"><input class="valve-top num" type="number" id="num-treating" min="0" max="480" step="1" value="'+treatingValveFromCm(cm)+'" aria-label="بلف التريتينج — اكتبه هنا" title="بلف التريتينج — اكتبه هنا"><small>بلف التريتينج — اكتبه هنا</small></div>')
     + '<div class="ro"><b class="num" id="vol-'+kind+'">'+fmt(lvVol(cm))+' م³</b><small>الحجم</small></div>'
-    + '<div class="ro"><b class="num" id="pct-'+kind+'">'+fmt(cm/LV_MAX*100,1)+'%</b><small>من السعة 499.20 م³</small></div>'
+    + (isS ? '<div class="ro"><b class="num" id="pct-'+kind+'">'+fmt(cm/LV_MAX*100,1)+'%</b><small>من السعة 499.20 م³</small></div>' : '')
     + '</div>'
     + '<div class="lvl-row"><input class="lvl" type="range" id="rng-'+kind+'" min="0" max="975" step="1" value="'+cm+'" aria-label="مستوى '+(isS?"الاستورج":"التريتينج")+' بالسم">'
-    + '<input type="number" id="num-'+kind+'" min="0" max="'+(isS ? 975 : 480)+'" step="1" value="'+(isS ? cm : treatingValveFromCm(cm))+'" aria-label="'+(isS ? 'المقاس بالسم' : 'بلف التريتينج')+'" title="'+(isS ? 'المقاس بالسم' : 'بلف التريتينج')+'"></div>'
+    + (isS
+        ? '<input type="number" id="num-storage" min="0" max="975" step="1" value="'+cm+'" aria-label="المقاس بالسم" title="المقاس بالسم">'
+        : '<div class="lvl-pct"><b class="num" id="pct-treating">'+fmt(cm/LV_MAX*100,1)+'%</b><small>من السعة 499.20 م³</small></div>')
+    + '</div>'
     + '<div class="lvl-note">'+(isS ? "التدريج الخارجي على الاستورج بالمتر المكعب: كل شرطة صغيرة 10 م³، وكل رقم 50 م³، لحد 499.2 م³. " : "بلوف التريتينج زي الرسمة الأصلية سلم موسيقي: بلف 100 عمود واحد على 215 سم، و150 عمودين على 315، و200 تلاتة على 415، و250 أربعة على 515، و300 خمسة على 615، و350 ستة على 715، و400 سبعة على 815، و450 تمانية على 915 سم، وجنب كل بلف اسمه وحجمه بالمتر المكعب. ")+'التدرج: كل 100 سم = 51.2 م³، وكل 10 سم = 5.12 م³. '+note+'</div>'
     + '</section>';
 }
-function lvUpdate(kind, cm){
+function lvUpdate(kind, cm, keepNum){
   cm = Math.max(0, Math.min(LV_MAX, Math.round(+cm || 0)));
   LV[kind] = cm;
   document.getElementById("svg-"+kind).innerHTML = tankSVG(kind);
-  document.getElementById("cm-"+kind).textContent = kind === "treating" ? "بلف " + treatingValveFromCm(cm) : cm + " سم";
+  var cmEl = document.getElementById("cm-"+kind);
+  if (cmEl) cmEl.textContent = cm + " سم";
   document.getElementById("vol-"+kind).textContent = fmt(lvVol(cm)) + " م³";
   document.getElementById("pct-"+kind).textContent = fmt(cm/LV_MAX*100,1) + "%";
   document.getElementById("rng-"+kind).value = cm;
-  document.getElementById("num-"+kind).value = kind === "treating" ? treatingValveFromCm(cm) : cm;
+  if (!keepNum) document.getElementById("num-"+kind).value = kind === "treating" ? treatingValveFromCm(cm) : cm;
   var card = document.getElementById("svg-"+kind).closest(".level-card");
   var noteEl = card.querySelector(".lvl-note");
   if (kind === "treating"){
@@ -745,7 +759,8 @@ function levelsPage(){
   document.getElementById("backBtn").addEventListener("click", function(){ location.hash = ""; });
   ["storage","treating"].forEach(function(kind){
     document.getElementById("rng-"+kind).addEventListener("input", function(){ lvUpdate(kind, this.value); });
-    document.getElementById("num-"+kind).addEventListener("input", function(){ lvUpdate(kind, kind === "treating" ? treatingCmFromValve(this.value) : this.value); });
+    document.getElementById("num-"+kind).addEventListener("input", function(){ if (this.value === "") return; lvUpdate(kind, kind === "treating" ? treatingCmFromValve(this.value) : this.value, true); });
+    document.getElementById("num-"+kind).addEventListener("change", function(){ lvUpdate(kind, kind === "treating" ? treatingCmFromValve(this.value) : this.value); });
   });
   var abBtns = app.querySelectorAll("[data-ab]");
   for (var i = 0; i < abBtns.length; i++){

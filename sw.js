@@ -1,4 +1,4 @@
-const CACHE = "cpf2-station-v8-treating-stair-valves";
+const CACHE = "cpf2-station-v9-treating-volume-valve-box";
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "./index.html", "./manifest.webmanifest", "./icon.svg"])).then(() => self.skipWaiting()));
 });

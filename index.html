@@ -527,23 +527,24 @@ function tankSVG(kind){
       + '<path d="M320 '+y+' L308 '+(y-8)+' L308 '+(y+8)+' Z" fill="#c0272d" style="transition:all .35s ease"/>'
       + '<text x="355" y="418" font-size="14" font-weight="900" text-anchor="middle" fill="#c0272d">'+fmt(lvVol(cm))+' م³</text>';
   } else {
-    extScale += '<rect x="320" y="24" width="70" height="374" rx="10" fill="#f4fbf8" stroke="#145da0" stroke-width="2"/>'
-      + '<text x="355" y="17" font-size="13" font-weight="900" text-anchor="middle" fill="#145da0">بلوف التريتينج</text>';
+    extScale += '<rect x="320" y="24" width="122" height="374" rx="10" fill="#f4fbf8" stroke="#145da0" stroke-width="2"/>'
+      + '<text x="381" y="17" font-size="13" font-weight="900" text-anchor="middle" fill="#145da0">بلوف التريتينج</text>';
     valves.forEach(function(v){
       var vy3 = lvY(v[1]);
-      extScale += '<line x1="320" y1="'+vy3+'" x2="340" y2="'+vy3+'" stroke="#145da0" stroke-width="2.2"/>'
-        + '<text x="344" y="'+(vy3+5)+'" font-size="14" font-weight="900" fill="#145da0">'+v[0]+'</text>'
-        + '<text x="387" y="'+(vy3+4)+'" font-size="9" text-anchor="end" fill="#5a7d8e">'+v[1]+' سم</text>';
+      extScale += '<line x1="320" y1="'+vy3+'" x2="338" y2="'+vy3+'" stroke="#145da0" stroke-width="2.2"/>'
+        + '<text x="342" y="'+(vy3+5)+'" font-size="14" font-weight="900" fill="#145da0">'+v[0]+'</text>'
+        + '<text x="342" y="'+(vy3+18)+'" font-size="8.5" fill="#5a7d8e">'+v[1]+' سم</text>'
+        + '<text x="438" y="'+(vy3+5)+'" font-size="11.5" font-weight="900" text-anchor="end" fill="#8a4d00">'+fmt(lvVol(v[1]))+' م³</text>';
     });
     extScale += '<path d="M320 '+y+' L308 '+(y-8)+' L308 '+(y+8)+' Z" fill="#c0272d" style="transition:all .35s ease"/>'
-      + '<text x="355" y="418" font-size="14" font-weight="900" text-anchor="middle" fill="#c0272d">'+cm+' سم</text>';
+      + '<text x="381" y="418" font-size="14" font-weight="900" text-anchor="middle" fill="#c0272d">'+cm+' سم = '+fmt(lvVol(cm))+' م³</text>';
   }
   // ladder rungs
   var ladder = "";
   for (var ly2 = 70; ly2 <= 370; ly2 += 22){
     ladder += '<line x1="238" y1="'+ly2+'" x2="252" y2="'+ly2+'" stroke="#7d9683" stroke-width="2.4"/>';
   }
-  return '<svg class="tank-svg" viewBox="0 0 398 430" role="img" aria-label="رسمة '+(isS ? "الاستورج بتدريج خارجي بالمتر المكعب" : "التريتينج بتدريج خارجي بالبلوف")+' بمستوى متحرك">'
+  return '<svg class="tank-svg" viewBox="0 0 '+(isS ? 398 : 450)+' 430" role="img" aria-label="رسمة '+(isS ? "الاستورج بتدريج خارجي بالمتر المكعب" : "التريتينج بتدريج خارجي بالبلوف وحجم كل بلف بالمتر المكعب")+' بمستوى متحرك">'
     + '<defs>'
     + '<linearGradient id="shell-'+kind+'" x1="0" x2="1"><stop offset="0" stop-color="#9db8a4"/><stop offset=".18" stop-color="#e6efe7"/><stop offset=".45" stop-color="#c3d6c7"/><stop offset=".78" stop-color="#8fae97"/><stop offset="1" stop-color="#6f8f79"/></linearGradient>'
     + '<linearGradient id="liq-'+kind+'" x1="0" x2="1"><stop offset="0" stop-color="'+liquid2+'"/><stop offset=".35" stop-color="'+liquid1+'"/><stop offset="1" stop-color="'+liquid2+'"/></linearGradient>'
@@ -608,7 +609,7 @@ function lvCard(kind){
     + '</div>'
     + '<div class="lvl-row"><input class="lvl" type="range" id="rng-'+kind+'" min="0" max="975" step="1" value="'+cm+'" aria-label="مستوى '+(isS?"الاستورج":"التريتينج")+' بالسم">'
     + '<input type="number" id="num-'+kind+'" min="0" max="975" step="1" value="'+cm+'" aria-label="المقاس بالسم"></div>'
-    + '<div class="lvl-note">'+(isS ? "التدريج الخارجي على الاستورج بالمتر المكعب: كل شرطة صغيرة 10 م³، وكل رقم 50 م³، لحد 499.2 م³. " : "التدريج الخارجي على التريتينج بالبلوف: 100، 150، 200، 250، 300، 350، 400، 450 عند ارتفاعاتها. ")+'التدرج: كل 100 سم = 51.2 م³، وكل 10 سم = 5.12 م³. '+note+'</div>'
+    + '<div class="lvl-note">'+(isS ? "التدريج الخارجي على الاستورج بالمتر المكعب: كل شرطة صغيرة 10 م³، وكل رقم 50 م³، لحد 499.2 م³. " : "التدريج الخارجي على التريتينج بالبلوف: 100، 150، 200، 250، 300، 350، 400، 450 عند ارتفاعاتها، وجنب كل بلف حجمه بالمتر المكعب. ")+'التدرج: كل 100 سم = 51.2 م³، وكل 10 سم = 5.12 م³. '+note+'</div>'
     + '</section>';
 }
 function lvUpdate(kind, cm){

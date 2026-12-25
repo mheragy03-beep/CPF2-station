@@ -103,6 +103,29 @@ input[type=range].lvl{width:100%;height:38px;accent-color:var(--green2);cursor:p
 .apply-btn{width:100%;margin-top:10px;background:var(--green);color:#fff;border:none;border-radius:12px;padding:12px;font-weight:900;font-size:16px}
 .levels-btn{width:100%;margin-top:8px;background:var(--green);color:#fff;border:none;border-radius:11px;padding:9px;font-weight:900;font-size:14.5px}
 
+
+/* ===== reserve system on levels page ===== */
+.reserve-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media (min-width:760px){.reserve-grid{grid-template-columns:repeat(3,1fr)}}
+.reserve-grid label{font-weight:800;font-size:13px;color:var(--muted);display:block}
+.reserve-grid input{width:100%;margin-top:4px;padding:10px;border:1.5px solid var(--line);border-radius:11px;font-family:inherit;font-weight:900;font-size:16px;text-align:center;background:var(--card);color:var(--ink)}
+.reserve-grid small{display:block;text-align:center;color:var(--muted);font-weight:800;font-size:11.5px;margin-top:3px}
+.stage-row{display:flex;gap:8px;margin:10px 0}
+.stage-row button{flex:1;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:11px;padding:9px 4px;font-weight:900;font-size:14px}
+.stage-row button.on{background:var(--green);border-color:var(--green);color:#fff}
+.reserve-big{margin-top:10px;border-radius:14px;padding:12px;text-align:center;background:var(--amberbg);border:2px solid var(--amber)}
+.reserve-big.ok{background:#e7f6ec;border-color:var(--green2)}
+.reserve-big b{display:block;font-size:30px;font-weight:900;line-height:1.25;color:var(--amber)}
+.reserve-big.ok b{color:var(--green)}
+.reserve-big span{font-weight:900;font-size:15px}
+.reserve-out{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+@media (min-width:760px){.reserve-out{grid-template-columns:repeat(4,1fr)}}
+.reserve-out .ro{background:var(--soft);border-radius:12px;padding:7px 4px;text-align:center}
+.reserve-out .ro b{display:block;font-size:18px;font-weight:900;color:var(--green);line-height:1.25}
+.reserve-out .ro small{color:var(--muted);font-weight:800;font-size:11.5px}
+.reserve-alert{display:none;margin-top:10px;background:var(--redbg);border:2px solid var(--red);color:var(--red);border-radius:12px;padding:10px;font-weight:900;text-align:center}
+.reserve-alert.show{display:block}
+
 /* ===== tank page ===== */
 .hidden{display:none!important}
 .back{background:var(--card);border:1.5px solid var(--line);color:var(--green);border-radius:999px;padding:8px 20px;font-weight:900;font-size:16px;box-shadow:var(--shadow)}
@@ -698,19 +721,39 @@ function levelsPage(){
     '<button class="back" type="button" id="backBtn">→ الداشبورد</button>'
     + '<div class="banner"><div class="en">STORAGE & TREATING LEVELS</div><div class="ar">المستويات المتحركة — الاستورج والتريتينج</div></div>'
     + '<div class="levels-grid">' + lvCard("storage") + lvCard("treating") + '</div>'
-    + '<section class="calc"><h3>تست الجروس والحمولات</h3>'
-    + '<div class="calc-grid">'
-    + '<label>الجروس م³/ساعة<input type="number" id="calcGross" step="0.01" value="50.79"></label>'
-    + '<label>عدد الساعات<input type="number" id="calcHours" step="0.25" value="3"></label>'
-    + '<label>الحمولات م³<input type="number" id="calcLoad" step="1" value="225"></label>'
-    + '</div><div class="calc-out">'
-    + '<div class="ro" style="background:var(--soft);border-radius:12px;padding:7px 4px;text-align:center"><b class="num" id="calcGrossVol">—</b><small style="color:var(--muted);font-weight:800;font-size:11.5px">حجم الجروس م³</small></div>'
-    + '<div class="ro" style="background:var(--soft);border-radius:12px;padding:7px 4px;text-align:center"><b class="num" id="calcNet">—</b><small style="color:var(--muted);font-weight:800;font-size:11.5px">الصافي بعد الحمولات م³</small></div>'
-    + '<div class="ro" style="background:var(--soft);border-radius:12px;padding:7px 4px;text-align:center"><b class="num" id="calcCm">—</b><small style="color:var(--muted);font-weight:800;font-size:11.5px">يعادل سم على تنك واحد</small></div>'
+    + '<section class="calc"><h3>حساب الاحتياطي — تست قبل وبعد التحميل</h3>'
+    + '<div class="lvl-note">اكتب مقاس الاستورج بالمتر المكعب قبل التحميل وبعده وبعد الرفع، وتست التريتينج بالبلف قبل التحميل وبعد الرفع (أو اكتب حجمه بالمتر المكعب زي 263.68 والبلف يطلع أوتوماتيك)، وساعات الرفع والجروس وصافي الزيت، والحساب يطلع لوحده والمستويات تتحرك على التنكين.</div>'
+    + '<div class="stage-row" role="group" aria-label="مرحلة التست">'
+    + '<button type="button" data-stage="before">قبل التحميل</button>'
+    + '<button type="button" data-stage="afterLoad">بعد التحميل</button>'
+    + '<button type="button" data-stage="afterLift" class="on">بعد الرفع</button></div>'
+    + '<div class="reserve-grid">'
+    + '<label>مقاس الاستورج قبل التحميل م³<input type="number" id="rsStorageBefore" step="0.01" min="0" max="499.20" value="375"><small id="rsStorageBeforeCm"></small></label>'
+    + '<label>مقاس الاستورج بعد التحميل م³<input type="number" id="rsStorageAfterLoad" step="0.01" min="0" max="499.20" value="150"><small id="rsStorageAfterLoadCm"></small></label>'
+    + '<label>مقاس الاستورج بعد الرفع م³<input type="number" id="rsStorageAfterLift" step="0.01" min="0" max="499.20" value="400"><small id="rsStorageAfterLiftCm"></small></label>'
+    + '<label>تست التريتينج قبل التحميل — بلف<input type="number" id="rsValveBefore" step="1" min="0" max="480" value="100"><small>بلف زيت التريتينج قبل</small></label>'
+    + '<label>حجم التريتينج قبل التحميل م³<input type="number" id="rsTreatVolBefore" step="0.01" min="0" max="499.20" value="110.08"><small>اكتب الحجم والبلف يطلع أوتوماتيك</small></label>'
+    + '<label>تست التريتينج بعد الرفع — بلف<input type="number" id="rsValveAfter" step="1" min="0" max="480" value="250"><small>بلف زيت التريتينج بعد</small></label>'
+    + '<label>حجم التريتينج بعد الرفع م³<input type="number" id="rsTreatVolAfter" step="0.01" min="0" max="499.20" value="263.68"><small>263.68 م³ = بلف 250</small></label>'
+    + '<label>ساعات الرفع / الرمي<input type="number" id="rsHours" step="0.25" min="0" value="3"><small>ساعة</small></label>'
+    + '<label>الجروس في الساعة بالمتر المكعب<input type="number" id="rsGross" step="0.01" min="0" value="50.79"><small>بيانات 23 ديسمبر 2026 — قابل للتعديل</small></label>'
+    + '<label>صافي الزيت في الساعة بالمتر المكعب<input type="number" id="rsNet" step="0.01" min="0" value="11.05"><small>بيانات 23 ديسمبر 2026 — قابل للتعديل</small></label>'
     + '</div>'
-    + '<button class="apply-btn" type="button" id="calcApply">طبّق الصافي على مستوى الاستورج</button>'
-    + '<div class="lvl-note">الصافي = الجروس × الساعات − الحمولات. وكل 51.2 م³ = 100 سم على التنك الواحد، وكل 5.12 م³ = 10 سم.</div>'
-    + '</section>';
+    + '<div class="reserve-big" id="rsBig"><span id="rsBigLabel">المأخوذ من الاحتياطي</span><b class="num" id="rsTaken">—</b></div>'
+    + '<div class="reserve-out">'
+    + '<div class="ro"><b class="num" id="rsLoading">—</b><small>التحميل م³</small></div>'
+    + '<div class="ro"><b class="num" id="rsLift">—</b><small>رفع الاستورج م³</small></div>'
+    + '<div class="ro"><b class="num" id="rsGrossVol">—</b><small>إنتاج الجروس في ساعات الرفع م³</small></div>'
+    + '<div class="ro"><b class="num" id="rsNetVol">—</b><small>صافي الزيت في ساعات الرفع م³</small></div>'
+    + '<div class="ro"><b class="num" id="rsValveDiff">—</b><small>تغير بلف التريتينج</small></div>'
+    + '<div class="ro"><b class="num" id="rsValveReturn">—</b><small>زمن رجوع فرق البلوف ساعة:دقيقة</small></div>'
+    + '<div class="ro"><b class="num" id="rsCompensate">—</b><small>زمن تعويض المأخوذ ساعة:دقيقة</small></div>'
+    + '<div class="ro"><b class="num" id="rsStageNote">بعد الرفع</b><small>المستويات الظاهرة على التنكين</small></div>'
+    + '</div>'
+    + '<div class="reserve-alert" id="rsAlert"></div>'
+    + '<button class="apply-btn" type="button" id="rsExample">المثال الجاهز: استورج 375 / 150 / 400 — جروس 48.70 — صافي 12.24 — 3 ساعات — بلف 100 ثم 250</button>'
+    + '<div class="lvl-note">التحميل = مقاس الاستورج قبل − بعد التحميل. رفع الاستورج = بعد الرفع − بعد التحميل. إنتاج الجروس = الجروس × ساعات الرفع. المأخوذ من الاحتياطي = رفع الاستورج − إنتاج الجروس؛ لو الناتج سالب يبقى فائض فوق الاحتياطي. تغير البلوف = بعد − قبل. زمن رجوع فرق البلوف = فرق البلوف ÷ صافي الزيت، وزمن تعويض المأخوذ = المأخوذ ÷ صافي الزيت، والأزمنة بصيغة ساعة:دقيقة. كل 100 سم = 51.2 م³ وكل 10 سم = 5.12 م³.</div>'
+    + '</section>'
   document.getElementById("backBtn").addEventListener("click", function(){ location.hash = ""; });
   ["storage","treating"].forEach(function(kind){
     document.getElementById("rng-"+kind).addEventListener("input", function(){ lvUpdate(kind, this.value); });
@@ -724,24 +767,110 @@ function levelsPage(){
   for (var i = 0; i < abBtns.length; i++){
     abBtns[i].addEventListener("click", function(){ LV.ab = this.getAttribute("data-ab"); levelsPage(); });
   }
-  function calc(){
-    var g = +document.getElementById("calcGross").value || 0;
-    var h = +document.getElementById("calcHours").value || 0;
-    var l = +document.getElementById("calcLoad").value || 0;
-    var gv = g * h, net = gv - l;
-    document.getElementById("calcGrossVol").textContent = fmt(gv) + " م³";
-    document.getElementById("calcNet").textContent = fmt(net) + " م³";
-    document.getElementById("calcCm").textContent = fmt(net / LV_K * 100, 1) + " سم";
-    return net;
+  var rsStage = "afterLift";
+  function rsNum(id){ var el = document.getElementById(id); return el ? (+el.value || 0) : 0; }
+  function rsSet(id, txt){ var el = document.getElementById(id); if (el) el.textContent = txt; }
+  function valveToCm(v){ return 2 * v + 15; }
+  function cmToValve(cm){ return (cm - 15) / 2; }
+  function fmtHM(hours){
+    if (!isFinite(hours) || hours <= 0) return "—";
+    var mins = Math.round(hours * 60);
+    return Math.floor(mins / 60) + ":" + ("0" + (mins % 60)).slice(-2);
   }
-  ["calcGross","calcHours","calcLoad"].forEach(function(id){
-    document.getElementById(id).addEventListener("input", calc);
+  function reserveCalc(sourceId){
+    // sync treating test volume <-> valve, both ways
+    if (sourceId === "rsTreatVolBefore"){
+      document.getElementById("rsValveBefore").value = fmt(cmToValve(rsNum("rsTreatVolBefore") / 0.512), 0);
+    } else if (sourceId === "rsTreatVolAfter"){
+      document.getElementById("rsValveAfter").value = fmt(cmToValve(rsNum("rsTreatVolAfter") / 0.512), 0);
+    } else {
+      document.getElementById("rsTreatVolBefore").value = fmt(lvVol(valveToCm(rsNum("rsValveBefore"))));
+      document.getElementById("rsTreatVolAfter").value = fmt(lvVol(valveToCm(rsNum("rsValveAfter"))));
+    }
+    var sBefore = rsNum("rsStorageBefore"), sAfterLoad = rsNum("rsStorageAfterLoad"), sAfterLift = rsNum("rsStorageAfterLift");
+    var vBefore = rsNum("rsValveBefore"), vAfter = rsNum("rsValveAfter");
+    var hours = rsNum("rsHours"), gross = rsNum("rsGross"), net = rsNum("rsNet");
+    var loading = sBefore - sAfterLoad;
+    var lift = sAfterLift - sAfterLoad;
+    var grossVol = gross * hours;
+    var netVol = net * hours;
+    var taken = lift - grossVol;
+    var valveDiff = vAfter - vBefore;
+    rsSet("rsStorageBeforeCm", fmt(sBefore / 0.512, 0) + " سم على الاستورج");
+    rsSet("rsStorageAfterLoadCm", fmt(sAfterLoad / 0.512, 0) + " سم على الاستورج");
+    rsSet("rsStorageAfterLiftCm", fmt(sAfterLift / 0.512, 0) + " سم على الاستورج");
+    rsSet("rsLoading", fmt(loading) + " م³");
+    rsSet("rsLift", fmt(lift) + " م³");
+    rsSet("rsGrossVol", fmt(grossVol) + " م³");
+    rsSet("rsNetVol", fmt(netVol) + " م³");
+    rsSet("rsValveDiff", (valveDiff > 0 ? "+" : "") + fmt(valveDiff, 0) + " بلف");
+    rsSet("rsValveReturn", net > 0 ? fmtHM(valveDiff / net) : "—");
+    rsSet("rsCompensate", (taken > 0 && net > 0) ? fmtHM(taken / net) : "—");
+    var big = document.getElementById("rsBig");
+    if (taken > 0.005){
+      rsSet("rsBigLabel", "أخدنا من الاحتياطي");
+      rsSet("rsTaken", fmt(taken) + " م³");
+      big.classList.remove("ok");
+    } else if (taken < -0.005){
+      rsSet("rsBigLabel", "فائض فوق الاحتياطي");
+      rsSet("rsTaken", fmt(Math.abs(taken)) + " م³");
+      big.classList.add("ok");
+    } else {
+      rsSet("rsBigLabel", "الاحتياطي ثابت");
+      rsSet("rsTaken", "0.00 م³");
+      big.classList.add("ok");
+    }
+    // move the levels on both tanks to the selected stage
+    var stageStorage, stageValve, stageName;
+    if (rsStage === "before"){ stageStorage = sBefore; stageValve = vBefore; stageName = "قبل التحميل"; }
+    else if (rsStage === "afterLoad"){ stageStorage = sAfterLoad; stageValve = vBefore; stageName = "بعد التحميل"; }
+    else { stageStorage = sAfterLift; stageValve = vAfter; stageName = "بعد الرفع"; }
+    rsSet("rsStageNote", stageName);
+    lvUpdate("storage", stageStorage / 0.512);
+    lvUpdate("treating", valveToCm(stageValve));
+    var alertEl = document.getElementById("rsAlert");
+    var msgs = [];
+    if (stageStorage / 0.512 >= 955) msgs.push("الاستورج وصل الهاي ليفيل 955 سم");
+    if (valveToCm(stageValve) >= 955) msgs.push("التريتينج وصل الهاي ليفيل 955 سم");
+    if (msgs.length){ alertEl.textContent = "⚠ " + msgs.join(" — "); alertEl.classList.add("show"); }
+    else { alertEl.textContent = ""; alertEl.classList.remove("show"); }
+    try {
+      var saved = {};
+      ["rsStorageBefore","rsStorageAfterLoad","rsStorageAfterLift","rsValveBefore","rsValveAfter","rsHours","rsGross","rsNet"].forEach(function(id){ saved[id] = document.getElementById(id).value; });
+      localStorage.setItem("cpf2-station-reserve", JSON.stringify(saved));
+    } catch(e){}
+  }
+  try {
+    var rsSaved = JSON.parse(localStorage.getItem("cpf2-station-reserve") || "null");
+    if (rsSaved){
+      ["rsStorageBefore","rsStorageAfterLoad","rsStorageAfterLift","rsValveBefore","rsValveAfter","rsHours","rsGross","rsNet"].forEach(function(id){
+        if (rsSaved[id] !== undefined && document.getElementById(id)) document.getElementById(id).value = rsSaved[id];
+      });
+    }
+  } catch(e){}
+  ["rsStorageBefore","rsStorageAfterLoad","rsStorageAfterLift","rsValveBefore","rsTreatVolBefore","rsValveAfter","rsTreatVolAfter","rsHours","rsGross","rsNet"].forEach(function(id){
+    document.getElementById(id).addEventListener("input", function(){ reserveCalc(id); });
   });
-  calc();
-  document.getElementById("calcApply").addEventListener("click", function(){
-    lvUpdate("storage", LV.storage + calc() / LV_K * 100);
-    window.scrollTo(0,0);
+  var stageBtns = app.querySelectorAll("[data-stage]");
+  for (var si = 0; si < stageBtns.length; si++){
+    stageBtns[si].addEventListener("click", function(){
+      rsStage = this.getAttribute("data-stage");
+      for (var sj = 0; sj < stageBtns.length; sj++) stageBtns[sj].classList.toggle("on", stageBtns[sj] === this);
+      reserveCalc();
+    });
+  }
+  document.getElementById("rsExample").addEventListener("click", function(){
+    document.getElementById("rsStorageBefore").value = 375;
+    document.getElementById("rsStorageAfterLoad").value = 150;
+    document.getElementById("rsStorageAfterLift").value = 400;
+    document.getElementById("rsValveBefore").value = 100;
+    document.getElementById("rsValveAfter").value = 250;
+    document.getElementById("rsHours").value = 3;
+    document.getElementById("rsGross").value = "48.70";
+    document.getElementById("rsNet").value = "12.24";
+    reserveCalc();
   });
+  reserveCalc();
   window.scrollTo(0,0);
 }
 

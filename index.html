@@ -491,6 +491,8 @@ var LV = { storage: 270, treating: 515, ab: "A" };
 var LV_MAX = 975, LV_K = 51.2;
 function lvY(cm){ return 382 - (cm / LV_MAX) * 338; }
 function lvVol(cm){ return cm / 100 * LV_K; }
+function treatingCmFromValve(v){ return 2 * (+v || 0) + 15; }
+function treatingValveFromCm(cm){ return Math.round((cm - 15) / 2); }
 function fmt(n,d){ return n.toFixed(d === undefined ? 2 : d); }
 function tankSVG(kind){
   var cm = LV[kind], y = lvY(cm);
@@ -675,35 +677,34 @@ function lvCard(kind){
     + (isS ? '<div class="ab-toggle"><button type="button" data-ab="A" class="'+(LV.ab==="A"?"on":"")+'">استورج A</button><button type="button" data-ab="B" class="'+(LV.ab==="B"?"on":"")+'">استورج B</button></div>' : "")
     + '<div id="svg-'+kind+'">'+tankSVG(kind)+'</div>'
     + '<div class="readout">'
-    + '<div class="ro"><b class="num" id="cm-'+kind+'">'+cm+' سم</b><small>المقاس</small></div>'
+    + '<div class="ro"><b class="num" id="cm-'+kind+'">'+(isS ? cm+' سم' : 'بلف '+treatingValveFromCm(cm))+'</b><small>'+(isS ? 'المقاس' : 'بلف التريتينج')+'</small></div>'
     + '<div class="ro"><b class="num" id="vol-'+kind+'">'+fmt(lvVol(cm))+' م³</b><small>الحجم</small></div>'
     + '<div class="ro"><b class="num" id="pct-'+kind+'">'+fmt(cm/LV_MAX*100,1)+'%</b><small>من السعة 499.20 م³</small></div>'
     + '</div>'
     + '<div class="lvl-row"><input class="lvl" type="range" id="rng-'+kind+'" min="0" max="975" step="1" value="'+cm+'" aria-label="مستوى '+(isS?"الاستورج":"التريتينج")+' بالسم">'
-    + '<input type="number" id="num-'+kind+'" min="0" max="975" step="1" value="'+cm+'" aria-label="المقاس بالسم"></div>'
-    + (isS ? "" : (function(){ var vv = treatingValveForVol(lvVol(cm)); return '<div class="valve-box"><label for="vol-in-treating">خانة حجم التريتينج بالمتر المكعب — اكتب الحجم زي 263.68 والبلف بتاعه يطلع أوتوماتيك</label>'
-      + '<div class="vb-row"><input type="number" id="vol-in-treating" min="0" max="499.20" step="0.01" value="'+fmt(lvVol(cm))+'" aria-label="حجم التريتينج بالمتر المكعب">'
-      + '<div class="vb-out"><b id="valve-out-treating">'+vv.main+'</b><small id="valve-sub-treating">'+vv.sub+'</small></div></div></div>'; })())
+    + '<input type="number" id="num-'+kind+'" min="0" max="'+(isS ? 975 : 480)+'" step="1" value="'+(isS ? cm : treatingValveFromCm(cm))+'" aria-label="'+(isS ? 'المقاس بالسم' : 'بلف التريتينج')+'" title="'+(isS ? 'المقاس بالسم' : 'بلف التريتينج')+'"></div>'
+    + (isS ? "" : '<div class="valve-box"><label for="valve-in-treating">خانة بلف التريتينج — اكتب البلف زي 250 والحجم يطلع أوتوماتيك</label>'
+      + '<div class="vb-row"><input type="number" id="valve-in-treating" min="0" max="480" step="1" value="'+treatingValveFromCm(cm)+'" aria-label="بلف التريتينج">'
+      + '<div class="vb-out"><b id="valve-out-treating">'+fmt(lvVol(cm))+' م³</b><small id="valve-sub-treating">بلف '+treatingValveFromCm(cm)+' = '+cm+' سم</small></div></div></div>')
     + '<div class="lvl-note">'+(isS ? "التدريج الخارجي على الاستورج بالمتر المكعب: كل شرطة صغيرة 10 م³، وكل رقم 50 م³، لحد 499.2 م³. " : "بلوف التريتينج زي الرسمة الأصلية سلم موسيقي: بلف 100 عمود واحد على 215 سم، و150 عمودين على 315، و200 تلاتة على 415، و250 أربعة على 515، و300 خمسة على 615، و350 ستة على 715، و400 سبعة على 815، و450 تمانية على 915 سم، وجنب كل بلف اسمه وحجمه بالمتر المكعب. ")+'التدرج: كل 100 سم = 51.2 م³، وكل 10 سم = 5.12 م³. '+note+'</div>'
     + '</section>';
 }
-function lvUpdate(kind, cm, fromVol){
+function lvUpdate(kind, cm, fromValve){
   cm = Math.max(0, Math.min(LV_MAX, Math.round(+cm || 0)));
   LV[kind] = cm;
   document.getElementById("svg-"+kind).innerHTML = tankSVG(kind);
-  document.getElementById("cm-"+kind).textContent = cm + " سم";
+  document.getElementById("cm-"+kind).textContent = kind === "treating" ? "بلف " + treatingValveFromCm(cm) : cm + " سم";
   document.getElementById("vol-"+kind).textContent = fmt(lvVol(cm)) + " م³";
   document.getElementById("pct-"+kind).textContent = fmt(cm/LV_MAX*100,1) + "%";
   document.getElementById("rng-"+kind).value = cm;
-  document.getElementById("num-"+kind).value = cm;
+  document.getElementById("num-"+kind).value = kind === "treating" ? treatingValveFromCm(cm) : cm;
   if (kind === "treating"){
-    var volIn = document.getElementById("vol-in-treating");
-    if (volIn && !fromVol) volIn.value = fmt(lvVol(cm));
-    var vv2 = treatingValveForVol(fromVol && volIn ? (+volIn.value || 0) : lvVol(cm));
+    var valveIn = document.getElementById("valve-in-treating");
+    if (valveIn && !fromValve) valveIn.value = treatingValveFromCm(cm);
     var vOut = document.getElementById("valve-out-treating");
     var vSub = document.getElementById("valve-sub-treating");
-    if (vOut) vOut.textContent = vv2.main;
-    if (vSub) vSub.textContent = vv2.sub;
+    if (vOut) vOut.textContent = fmt(lvVol(cm)) + " م³";
+    if (vSub) vSub.textContent = "بلف " + treatingValveFromCm(cm) + " = " + cm + " سم";
   }
   var card = document.getElementById("svg-"+kind).closest(".level-card");
   var noteEl = card.querySelector(".lvl-note");
@@ -722,7 +723,7 @@ function levelsPage(){
     + '<div class="banner"><div class="en">STORAGE & TREATING LEVELS</div><div class="ar">المستويات المتحركة — الاستورج والتريتينج</div></div>'
     + '<div class="levels-grid">' + lvCard("storage") + lvCard("treating") + '</div>'
     + '<section class="calc"><h3>حساب الاحتياطي — تست قبل وبعد التحميل</h3>'
-    + '<div class="lvl-note">اكتب مقاس الاستورج بالمتر المكعب قبل التحميل وبعده وبعد الرفع، وتست التريتينج بالبلف قبل التحميل وبعد الرفع (أو اكتب حجمه بالمتر المكعب زي 263.68 والبلف يطلع أوتوماتيك)، وساعات الرفع والجروس وصافي الزيت، والحساب يطلع لوحده والمستويات تتحرك على التنكين.</div>'
+    + '<div class="lvl-note">اكتب مقاس الاستورج بالمتر المكعب قبل التحميل وبعده وبعد الرفع، وتست التريتينج بالبلف قبل التحميل وبعد الرفع (اكتب البلف زي 250 والحجم يطلع أوتوماتيك 263.68 م³)، وساعات الرفع والجروس وصافي الزيت، والحساب يطلع لوحده والمستويات تتحرك على التنكين.</div>'
     + '<div class="stage-row" role="group" aria-label="مرحلة التست">'
     + '<button type="button" data-stage="before">قبل التحميل</button>'
     + '<button type="button" data-stage="afterLoad">بعد التحميل</button>'
@@ -731,10 +732,8 @@ function levelsPage(){
     + '<label>مقاس الاستورج قبل التحميل م³<input type="number" id="rsStorageBefore" step="0.01" min="0" max="499.20" value="375"><small id="rsStorageBeforeCm"></small></label>'
     + '<label>مقاس الاستورج بعد التحميل م³<input type="number" id="rsStorageAfterLoad" step="0.01" min="0" max="499.20" value="150"><small id="rsStorageAfterLoadCm"></small></label>'
     + '<label>مقاس الاستورج بعد الرفع م³<input type="number" id="rsStorageAfterLift" step="0.01" min="0" max="499.20" value="400"><small id="rsStorageAfterLiftCm"></small></label>'
-    + '<label>تست التريتينج قبل التحميل — بلف<input type="number" id="rsValveBefore" step="1" min="0" max="480" value="100"><small>بلف زيت التريتينج قبل</small></label>'
-    + '<label>حجم التريتينج قبل التحميل م³<input type="number" id="rsTreatVolBefore" step="0.01" min="0" max="499.20" value="110.08"><small>اكتب الحجم والبلف يطلع أوتوماتيك</small></label>'
-    + '<label>تست التريتينج بعد الرفع — بلف<input type="number" id="rsValveAfter" step="1" min="0" max="480" value="250"><small>بلف زيت التريتينج بعد</small></label>'
-    + '<label>حجم التريتينج بعد الرفع م³<input type="number" id="rsTreatVolAfter" step="0.01" min="0" max="499.20" value="263.68"><small>263.68 م³ = بلف 250</small></label>'
+    + '<label>تست التريتينج قبل التحميل — بلف<input type="number" id="rsValveBefore" step="1" min="0" max="480" value="100"><small id="rsTreatVolBeforeTxt">بلف 100 = 110.08 م³</small></label>'
+    + '<label>تست التريتينج بعد الرفع — بلف<input type="number" id="rsValveAfter" step="1" min="0" max="480" value="250"><small id="rsTreatVolAfterTxt">بلف 250 = 263.68 م³</small></label>'
     + '<label>ساعات الرفع / الرمي<input type="number" id="rsHours" step="0.25" min="0" value="3"><small>ساعة</small></label>'
     + '<label>الجروس في الساعة بالمتر المكعب<input type="number" id="rsGross" step="0.01" min="0" value="50.79"><small>بيانات 23 ديسمبر 2026 — قابل للتعديل</small></label>'
     + '<label>صافي الزيت في الساعة بالمتر المكعب<input type="number" id="rsNet" step="0.01" min="0" value="11.05"><small>بيانات 23 ديسمبر 2026 — قابل للتعديل</small></label>'
@@ -757,11 +756,10 @@ function levelsPage(){
   document.getElementById("backBtn").addEventListener("click", function(){ location.hash = ""; });
   ["storage","treating"].forEach(function(kind){
     document.getElementById("rng-"+kind).addEventListener("input", function(){ lvUpdate(kind, this.value); });
-    document.getElementById("num-"+kind).addEventListener("input", function(){ lvUpdate(kind, this.value); });
+    document.getElementById("num-"+kind).addEventListener("input", function(){ lvUpdate(kind, kind === "treating" ? treatingCmFromValve(this.value) : this.value); });
   });
-  document.getElementById("vol-in-treating").addEventListener("input", function(){
-    var vol = Math.max(0, Math.min(499.20, +this.value || 0));
-    lvUpdate("treating", vol / 0.512, true);
+  document.getElementById("valve-in-treating").addEventListener("input", function(){
+    lvUpdate("treating", treatingCmFromValve(this.value), true);
   });
   var abBtns = app.querySelectorAll("[data-ab]");
   for (var i = 0; i < abBtns.length; i++){
@@ -778,15 +776,9 @@ function levelsPage(){
     return Math.floor(mins / 60) + ":" + ("0" + (mins % 60)).slice(-2);
   }
   function reserveCalc(sourceId){
-    // sync treating test volume <-> valve, both ways
-    if (sourceId === "rsTreatVolBefore"){
-      document.getElementById("rsValveBefore").value = fmt(cmToValve(rsNum("rsTreatVolBefore") / 0.512), 0);
-    } else if (sourceId === "rsTreatVolAfter"){
-      document.getElementById("rsValveAfter").value = fmt(cmToValve(rsNum("rsTreatVolAfter") / 0.512), 0);
-    } else {
-      document.getElementById("rsTreatVolBefore").value = fmt(lvVol(valveToCm(rsNum("rsValveBefore"))));
-      document.getElementById("rsTreatVolAfter").value = fmt(lvVol(valveToCm(rsNum("rsValveAfter"))));
-    }
+    // treating test is entered by valve; volume shows automatically
+    rsSet("rsTreatVolBeforeTxt", "بلف " + fmt(rsNum("rsValveBefore"), 0) + " = " + fmt(lvVol(valveToCm(rsNum("rsValveBefore")))) + " م³");
+    rsSet("rsTreatVolAfterTxt", "بلف " + fmt(rsNum("rsValveAfter"), 0) + " = " + fmt(lvVol(valveToCm(rsNum("rsValveAfter")))) + " م³");
     var sBefore = rsNum("rsStorageBefore"), sAfterLoad = rsNum("rsStorageAfterLoad"), sAfterLift = rsNum("rsStorageAfterLift");
     var vBefore = rsNum("rsValveBefore"), vAfter = rsNum("rsValveAfter");
     var hours = rsNum("rsHours"), gross = rsNum("rsGross"), net = rsNum("rsNet");
@@ -848,7 +840,7 @@ function levelsPage(){
       });
     }
   } catch(e){}
-  ["rsStorageBefore","rsStorageAfterLoad","rsStorageAfterLift","rsValveBefore","rsTreatVolBefore","rsValveAfter","rsTreatVolAfter","rsHours","rsGross","rsNet"].forEach(function(id){
+  ["rsStorageBefore","rsStorageAfterLoad","rsStorageAfterLift","rsValveBefore","rsValveAfter","rsHours","rsGross","rsNet"].forEach(function(id){
     document.getElementById(id).addEventListener("input", function(){ reserveCalc(id); });
   });
   var stageBtns = app.querySelectorAll("[data-stage]");

@@ -683,13 +683,10 @@ function lvCard(kind){
     + '</div>'
     + '<div class="lvl-row"><input class="lvl" type="range" id="rng-'+kind+'" min="0" max="975" step="1" value="'+cm+'" aria-label="مستوى '+(isS?"الاستورج":"التريتينج")+' بالسم">'
     + '<input type="number" id="num-'+kind+'" min="0" max="'+(isS ? 975 : 480)+'" step="1" value="'+(isS ? cm : treatingValveFromCm(cm))+'" aria-label="'+(isS ? 'المقاس بالسم' : 'بلف التريتينج')+'" title="'+(isS ? 'المقاس بالسم' : 'بلف التريتينج')+'"></div>'
-    + (isS ? "" : '<div class="valve-box"><label for="valve-in-treating">خانة بلف التريتينج — اكتب البلف زي 250 والحجم يطلع أوتوماتيك</label>'
-      + '<div class="vb-row"><input type="number" id="valve-in-treating" min="0" max="480" step="1" value="'+treatingValveFromCm(cm)+'" aria-label="بلف التريتينج">'
-      + '<div class="vb-out"><b id="valve-out-treating">'+fmt(lvVol(cm))+' م³</b><small id="valve-sub-treating">بلف '+treatingValveFromCm(cm)+' = '+cm+' سم</small></div></div></div>')
     + '<div class="lvl-note">'+(isS ? "التدريج الخارجي على الاستورج بالمتر المكعب: كل شرطة صغيرة 10 م³، وكل رقم 50 م³، لحد 499.2 م³. " : "بلوف التريتينج زي الرسمة الأصلية سلم موسيقي: بلف 100 عمود واحد على 215 سم، و150 عمودين على 315، و200 تلاتة على 415، و250 أربعة على 515، و300 خمسة على 615، و350 ستة على 715، و400 سبعة على 815، و450 تمانية على 915 سم، وجنب كل بلف اسمه وحجمه بالمتر المكعب. ")+'التدرج: كل 100 سم = 51.2 م³، وكل 10 سم = 5.12 م³. '+note+'</div>'
     + '</section>';
 }
-function lvUpdate(kind, cm, fromValve){
+function lvUpdate(kind, cm){
   cm = Math.max(0, Math.min(LV_MAX, Math.round(+cm || 0)));
   LV[kind] = cm;
   document.getElementById("svg-"+kind).innerHTML = tankSVG(kind);
@@ -698,14 +695,6 @@ function lvUpdate(kind, cm, fromValve){
   document.getElementById("pct-"+kind).textContent = fmt(cm/LV_MAX*100,1) + "%";
   document.getElementById("rng-"+kind).value = cm;
   document.getElementById("num-"+kind).value = kind === "treating" ? treatingValveFromCm(cm) : cm;
-  if (kind === "treating"){
-    var valveIn = document.getElementById("valve-in-treating");
-    if (valveIn && !fromValve) valveIn.value = treatingValveFromCm(cm);
-    var vOut = document.getElementById("valve-out-treating");
-    var vSub = document.getElementById("valve-sub-treating");
-    if (vOut) vOut.textContent = fmt(lvVol(cm)) + " م³";
-    if (vSub) vSub.textContent = "بلف " + treatingValveFromCm(cm) + " = " + cm + " سم";
-  }
   var card = document.getElementById("svg-"+kind).closest(".level-card");
   var noteEl = card.querySelector(".lvl-note");
   if (kind === "treating"){
@@ -757,9 +746,6 @@ function levelsPage(){
   ["storage","treating"].forEach(function(kind){
     document.getElementById("rng-"+kind).addEventListener("input", function(){ lvUpdate(kind, this.value); });
     document.getElementById("num-"+kind).addEventListener("input", function(){ lvUpdate(kind, kind === "treating" ? treatingCmFromValve(this.value) : this.value); });
-  });
-  document.getElementById("valve-in-treating").addEventListener("input", function(){
-    lvUpdate("treating", treatingCmFromValve(this.value), true);
   });
   var abBtns = app.querySelectorAll("[data-ab]");
   for (var i = 0; i < abBtns.length; i++){

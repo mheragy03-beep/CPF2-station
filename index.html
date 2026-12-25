@@ -497,7 +497,7 @@ function tankPage(i){
 /* ===== animated levels: storage + treating ===== */
 var LV = { storage: 270, treating: 515, ab: "A" };
 var LV_MAX = 975, LV_K = 51.2;
-function lvY(cm){ return 382 - (cm / LV_MAX) * 338; }
+function lvY(cm){ return 416 - (cm / LV_MAX) * 372; } // tank raised a bit so weir 925 and high level 955 sit clearly; shell 58..416
 function lvVol(cm){ return cm / 100 * LV_K; }
 function treatingCmFromValve(v){ return 2 * (+v || 0) + 15; }
 function treatingValveFromCm(cm){ return Math.round((cm - 15) / 2); }
@@ -554,7 +554,7 @@ function tankSVG(kind){
   // external cubic-metre scale on the storage tank only
   var extScale = "";
   if (isS){
-    extScale += '<rect x="320" y="24" width="70" height="374" rx="10" fill="#fffdf4" stroke="#b26a00" stroke-width="2"/>'
+    extScale += '<rect x="320" y="24" width="70" height="408" rx="10" fill="#fffdf4" stroke="#b26a00" stroke-width="2"/>'
       + '<text x="355" y="17" font-size="13" font-weight="900" text-anchor="middle" fill="#8a4d00">التدريج م³</text>';
     for (var vol = 0; vol <= 490; vol += 10){
       var vy2 = lvY(vol / 0.512);
@@ -567,16 +567,16 @@ function tankSVG(kind){
     extScale += '<line x1="320" y1="'+lvY(975)+'" x2="340" y2="'+lvY(975)+'" stroke="#c0272d" stroke-width="2.4"/>'
       + '<text x="345" y="'+(lvY(975)+4)+'" font-size="10.5" font-weight="900" fill="#c0272d">499.2</text>'
       + '<path d="M320 '+y+' L308 '+(y-8)+' L308 '+(y+8)+' Z" fill="#c0272d" style="transition:all .35s ease"/>'
-      + '<text x="355" y="418" font-size="14" font-weight="900" text-anchor="middle" fill="#c0272d">'+fmt(lvVol(cm))+' م³</text>';
+      + '<text x="355" y="452" font-size="14" font-weight="900" text-anchor="middle" fill="#c0272d">'+fmt(lvVol(cm))+' م³</text>';
   } else {
     // Treating valves like the original drawing: musical-stair column groups
     // 1..8 (one column for valve 100, two for 150, ... eight for 450), each
     // group rising from the tank bottom to its valve height, with a valve
     // wheel on top, a leader line, and the valve name + volume beside it.
     var valveColors = ["#d92b2b","#f06414","#d9a400","#159947","#0891a5","#2563eb","#7c3aed","#c2185b"];
-    extScale += '<rect x="318" y="24" width="252" height="378" rx="10" fill="#f4fbf8" stroke="#145da0" stroke-width="2"/>'
+    extScale += '<rect x="318" y="24" width="252" height="412" rx="10" fill="#f4fbf8" stroke="#145da0" stroke-width="2"/>'
       + '<text x="444" y="17" font-size="13" font-weight="900" text-anchor="middle" fill="#145da0">بلوف التريتينج — السلم الموسيقي</text>'
-      + '<line x1="326" y1="382" x2="458" y2="382" stroke="#8aa48e" stroke-width="2.4"/>';
+      + '<line x1="326" y1="416" x2="458" y2="416" stroke="#8aa48e" stroke-width="2.4"/>';
     var colX = 330, pitch = 3.2, groupGap = 5;
     valves.forEach(function(v, gi){
       var vy3 = lvY(v[1]), color = valveColors[gi];
@@ -586,7 +586,7 @@ function tankSVG(kind){
       // the stair columns of this group: gi+1 columns up to the valve height
       for (var ci = 0; ci <= gi; ci++){
         var cx = colX + ci * pitch;
-        extScale += '<line x1="'+cx+'" y1="382" x2="'+cx+'" y2="'+vy3+'" stroke="'+color+'" stroke-width="2.5" stroke-linecap="round"/>';
+        extScale += '<line x1="'+cx+'" y1="416" x2="'+cx+'" y2="'+vy3+'" stroke="'+color+'" stroke-width="2.5" stroke-linecap="round"/>';
       }
       // leader line from the wheel to the label, crossing taller groups
       extScale += '<line x1="'+(centerX+7)+'" y1="'+vy3+'" x2="458" y2="'+vy3+'" stroke="'+color+'" stroke-width="1.6" opacity=".85"/>'
@@ -595,7 +595,7 @@ function tankSVG(kind){
         + '<line x1="'+(centerX-6.5)+'" y1="'+vy3+'" x2="'+(centerX+6.5)+'" y2="'+vy3+'" stroke="'+color+'" stroke-width="2"/>'
         + '<line x1="'+centerX+'" y1="'+(vy3-6.5)+'" x2="'+centerX+'" y2="'+(vy3+6.5)+'" stroke="'+color+'" stroke-width="2"/>'
         // group number under the columns, like the original 1..8
-        + '<text x="'+centerX+'" y="397" font-size="12" font-weight="900" text-anchor="middle" fill="'+color+'">'+(gi+1)+'</text>'
+        + '<text x="'+centerX+'" y="431" font-size="12" font-weight="900" text-anchor="middle" fill="'+color+'">'+(gi+1)+'</text>'
         // valve name + height, and volume, beside the group
         + '<text x="502" y="'+(vy3-4)+'" font-size="9.5" font-weight="700" text-anchor="end" direction="ltr" fill="#5a7d8e">'+v[1]+' سم</text>'
         + '<text x="564" y="'+(vy3-4)+'" font-size="14.5" font-weight="900" text-anchor="end" direction="ltr" fill="'+color+'">بلف '+v[0]+'</text>'
@@ -603,46 +603,46 @@ function tankSVG(kind){
       colX += gi * pitch + groupGap;
     });
     extScale += '<path d="M318 '+y+' L306 '+(y-8)+' L306 '+(y+8)+' Z" fill="#c0272d" style="transition:all .35s ease"/>'
-      + '<text x="444" y="420" font-size="14" font-weight="900" text-anchor="middle" fill="#c0272d">'+cm+' سم = '+fmt(lvVol(cm))+' م³</text>';  }
+      + '<text x="444" y="454" font-size="14" font-weight="900" text-anchor="middle" fill="#c0272d">'+cm+' سم = '+fmt(lvVol(cm))+' م³</text>';  }
   // ladder rungs
   var ladder = "";
-  for (var ly2 = 70; ly2 <= 370; ly2 += 22){
+  for (var ly2 = 70; ly2 <= 404; ly2 += 22){
     ladder += '<line x1="238" y1="'+ly2+'" x2="252" y2="'+ly2+'" stroke="#7d9683" stroke-width="2.4"/>';
   }
-  return '<svg class="tank-svg" viewBox="0 0 '+(isS ? 398 : 578)+' 430" role="img" aria-label="رسمة '+(isS ? "الاستورج بتدريج خارجي بالمتر المكعب" : "التريتينج ببلوف زي السلم الموسيقي أعمدة متدرجة من عمود لثمانية وحجم كل بلف بالمتر المكعب")+' بمستوى متحرك">'
+  return '<svg class="tank-svg" viewBox="0 0 '+(isS ? 398 : 578)+' 464" role="img" aria-label="رسمة '+(isS ? "الاستورج بتدريج خارجي بالمتر المكعب" : "التريتينج ببلوف زي السلم الموسيقي أعمدة متدرجة من عمود لثمانية وحجم كل بلف بالمتر المكعب")+' بمستوى متحرك">'
     + '<defs>'
     + '<linearGradient id="shell-'+kind+'" x1="0" x2="1"><stop offset="0" stop-color="#9db8a4"/><stop offset=".18" stop-color="#e6efe7"/><stop offset=".45" stop-color="#c3d6c7"/><stop offset=".78" stop-color="#8fae97"/><stop offset="1" stop-color="#6f8f79"/></linearGradient>'
     + '<linearGradient id="liq-'+kind+'" x1="0" x2="1"><stop offset="0" stop-color="'+liquid2+'"/><stop offset=".35" stop-color="'+liquid1+'"/><stop offset="1" stop-color="'+liquid2+'"/></linearGradient>'
-    + '<clipPath id="clip-'+kind+'"><path d="M74 58 L74 382 A89 16 0 0 0 252 382 L252 58 A89 16 0 0 1 74 58 Z"/></clipPath>'
+    + '<clipPath id="clip-'+kind+'"><path d="M74 58 L74 416 A89 16 0 0 0 252 416 L252 58 A89 16 0 0 1 74 58 Z"/></clipPath>'
     + '</defs>'
     // ground + shadow
-    + '<ellipse cx="163" cy="404" rx="112" ry="10" fill="rgba(20,60,35,.18)"/>'
-    + '<rect x="34" y="402" width="262" height="5" rx="2.5" fill="#b9cdb9"/>'
+    + '<ellipse cx="163" cy="438" rx="112" ry="10" fill="rgba(20,60,35,.18)"/>'
+    + '<rect x="34" y="436" width="262" height="5" rx="2.5" fill="#b9cdb9"/>'
     // inlet pipe over the roof
     + '<path d="M120 8 L120 34 Q120 44 132 44 L150 44" fill="none" stroke="#46604d" stroke-width="9" stroke-linecap="round"/>'
     + '<rect x="108" y="2" width="24" height="9" rx="3" fill="#46604d"/>'
     // vent on roof
     + '<path d="M205 30 L205 16" stroke="#46604d" stroke-width="7" stroke-linecap="round"/><path d="M193 16 Q205 4 217 16" fill="none" stroke="#46604d" stroke-width="5" stroke-linecap="round"/>'
     // tank shell
-    + '<path d="M74 58 L74 382 A89 16 0 0 0 252 382 L252 58 A89 16 0 0 1 74 58 Z" fill="url(#shell-'+kind+')" stroke="#46604d" stroke-width="2.5"/>'
+    + '<path d="M74 58 L74 416 A89 16 0 0 0 252 416 L252 58 A89 16 0 0 1 74 58 Z" fill="url(#shell-'+kind+')" stroke="#46604d" stroke-width="2.5"/>'
     // liquid
     + '<g clip-path="url(#clip-'+kind+')">'
-    + '<rect x="74" y="'+y+'" width="178" height="'+(398-y)+'" fill="url(#liq-'+kind+')" opacity=".88" style="transition:y .35s ease,height .35s ease"/>'
+    + '<rect x="74" y="'+y+'" width="178" height="'+(432-y)+'" fill="url(#liq-'+kind+')" opacity=".88" style="transition:y .35s ease,height .35s ease"/>'
     + '<ellipse cx="163" cy="'+y+'" rx="89" ry="13" fill="'+surf+'" opacity=".95" style="transition:cy .35s ease"/>'
     // shell horizontal seams
-    + [140,220,300].map(function(sy){ return '<path d="M74 '+sy+' A89 13 0 0 0 252 '+sy+'" fill="none" stroke="rgba(70,96,77,.35)" stroke-width="2"/>'; }).join("")
+    + [145,235,325].map(function(sy){ return '<path d="M74 '+sy+' A89 13 0 0 0 252 '+sy+'" fill="none" stroke="rgba(70,96,77,.35)" stroke-width="2"/>'; }).join("")
     // vertical highlight
-    + '<rect x="98" y="52" width="20" height="338" fill="rgba(255,255,255,.28)"/>'
+    + '<rect x="98" y="52" width="20" height="372" fill="rgba(255,255,255,.28)"/>'
     + '</g>'
     // roof ellipse
     + '<ellipse cx="163" cy="58" rx="89" ry="16" fill="#d9e7db" stroke="#46604d" stroke-width="2.5"/>'
     + '<ellipse cx="163" cy="58" rx="34" ry="7" fill="#b9cdb9" stroke="#46604d" stroke-width="2"/>'
     // bottom outlet pipe
-    + '<path d="M163 396 L163 414 L120 414" fill="none" stroke="#46604d" stroke-width="9" stroke-linecap="round"/>'
-    + '<circle cx="163" cy="405" r="7" fill="none" stroke="#46604d" stroke-width="3"/>'
+    + '<path d="M163 430 L163 448 L120 448" fill="none" stroke="#46604d" stroke-width="9" stroke-linecap="round"/>'
+    + '<circle cx="163" cy="439" r="7" fill="none" stroke="#46604d" stroke-width="3"/>'
     // ladder
-    + '<line x1="238" y1="58" x2="238" y2="382" stroke="#7d9683" stroke-width="3"/>'
-    + '<line x1="252" y1="58" x2="252" y2="382" stroke="#7d9683" stroke-width="3"/>' + ladder
+    + '<line x1="238" y1="58" x2="238" y2="416" stroke="#7d9683" stroke-width="3"/>'
+    + '<line x1="252" y1="58" x2="252" y2="416" stroke="#7d9683" stroke-width="3"/>' + ladder
     + marks
     + extScale
     // level pointer

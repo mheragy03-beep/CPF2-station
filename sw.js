@@ -1,4 +1,4 @@
-const CACHE = "cpf2-station-v16-no-left-valves-tank-raised";
+const CACHE = "cpf2-station-v17-data-2026-12-25";
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "./index.html", "./manifest.webmanifest", "./icon.svg"])).then(() => self.skipWaiting()));
 });

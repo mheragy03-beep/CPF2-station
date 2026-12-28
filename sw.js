@@ -1,4 +1,4 @@
-const CACHE = "cpf2-station-v18-data-2026-12-25";
+const CACHE = "cpf2-station-v19-data-2026-12-27";
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "./index.html", "./manifest.webmanifest", "./icon.svg"])).then(() => self.skipWaiting()));
 });
